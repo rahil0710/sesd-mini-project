@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PRICECALC — Freelance Quotation Calculator</title>
+  <meta name="description" content="PRICECALC — Professional freelance price quotation calculator by skill, complexity, hours, packages and country." />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* === Design tokens === */
+    :root{
+      --bg:#0b0b0f; --card:#0f1115; --muted:#9aa0a6; --glass: rgba(255,255,255,0.04);
+      --accent1: #7c4dff; --accent2:#00e5ff; --accent3:#ff4d94;
+      --radius:14px; --glass-blur:10px; --max-width:1200px;
+      --glass-border: rgba(255,255,255,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;background:radial-gradient(1200px 600px at 10% 10%, rgba(124,77,255,0.06), transparent), radial-gradient(900px 400px at 90% 90%, rgba(0,229,255,0.03), transparent), var(--bg); color:#e6eef8; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0}
+    a{color:inherit}
+
+    /* Layout */
+    .container{max-width:var(--max-width);margin:36px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:grid;place-items:center;font-weight:800;color:#05101a}
+    .site-title{font-size:18px;font-weight:700;letter-spacing:0.6px}
+    nav{display:flex;gap:12px;align-items:center}
+    .nav-link{padding:8px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:14px}
+    .nav-link:hover{background:var(--glass);color:#fff}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-top:22px}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:18px;padding:28px;backdrop-filter: blur(var(--glass-blur));border:1px solid var(--glass-border)}
+    h1{font-size:34px;margin:0 0 8px}
+    p.lead{color:var(--muted);margin:0 0 18px}
+    .cta{display:inline-block;padding:12px 18px;border-radius:12px;background:linear-gradient(90deg,var(--accent2),var(--accent1));font-weight:700;color:#05101a;text-decoration:none}
+
+    /* Services grid */
+    .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+    .service-tile{padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid var(--glass-border);cursor:pointer}
+    .service-title{font-weight:700;margin-bottom:6px}
+    .service-sub{color:var(--muted);font-size:13px}
+
+    /* Page sections */
+    section.page{margin-top:34px}
+    .section-header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+
+    /* Calculator card */
+    .calc-card{display:grid;grid-template-columns:1fr 320px;gap:20px;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid var(--glass-border)}
+    .field{margin-bottom:12px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type="number"],select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .radio-row{display:flex;gap:10px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;font-weight:700;background:linear-gradient(90deg,var(--accent1),var(--accent3));color:#05101a;border:none;cursor:pointer}
+    .result{padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid var(--glass-border)}
+    .muted{color:var(--muted)}
+
+    footer{margin:40px 0 80px;color:var(--muted);text-align:center}
+
+    /* Responsive */
+    @media (max-width:980px){.hero{grid-template-columns:1fr} .services-grid{grid-template-columns:repeat(2,1fr)} .calc-card{grid-template-columns:1fr}} 
+    @media (max-width:640px){.services-grid{grid-template-columns:1fr} header{flex-direction:column;align-items:flex-start} .nav-link{display:none}}
+
+    /* small helpers */
+    .label-pill{font-size:12px;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,var(--accent2),var(--accent1));color:#05101a;font-weight:700}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">PC</div>
+        <div>
+          <div class="site-title">PRICECALC</div>
+          <div class="muted" style="font-size:12px">Smart freelance quotations — value your work</div>
+        </div>
+      </div>
+      <nav>
+        <a class="nav-link" href="#home">Home</a>
+        <a class="nav-link" href="#services">Services</a>
+        <a class="nav-link" href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+    <main id="home">
+      <div class="hero">
+        <div class="hero-card">
+          <span class="label-pill">Calculate · Compare · Quote</span>
+          <h1>Professional freelance price quotations made simple</h1>
+          <p class="lead">PRICECALC helps freelancers produce accurate, fair, and competitive quotations using real-world averages by country and niche. Avoid underpricing, win fair deals, and scale confidently.</p>
+          <ul class="muted">
+            <li>Rising global freelancing demand — more businesses hire remote talent than ever.</li>
+            <li>Properly valued quotations increase win rate and client trust.</li>
+            <li>Transparent, data-driven pricing stops scope creep and improves margins.</li>
+          </ul>
+          <div style="margin-top:18px">
+            <a href="#services" class="cta">Start Calculating</a>
+          </div>
+
+          <div style="margin-top:22px">
+            <strong>Services included:</strong>
+            <div class="services-grid" id="services-grid"></div>
+          </div>
+        </div>
+
+        <aside style="display:grid;align-items:start">
+          <div class="hero-card">
+            <h3 style="margin-top:0">Quick quote</h3>
+            <div class="muted" style="font-size:13px">Try a sample quick calculator for any service below</div>
+            <div style="margin-top:12px">
+              <select id="quick-service"></select>
+              <div style="margin-top:8px" class="field"><input id="quick-hours" type="number" min="1" value="5" placeholder="Hours"/></div>
+              <div class="field">
+                <select id="quick-country"></select>
+              </div>
+              <div style="display:flex;gap:8px"><button class="btn" id="quick-calc">Calculate</button></div>
+              <div id="quick-result" style="margin-top:12px" class="result muted">Final quote will appear here</div>
+            </div>
+          </div>
+
+          <div class="hero-card" style="margin-top:14px">
+            <h4 style="margin:0">Why accurate quotes matter</h4>
+            <p class="muted" style="font-size:13px;margin-top:6px">Accurate quotations reduce disputes, reflect professional value, and allow long-term business planning.</p>
+            <ul class="muted" style="font-size:13px;margin:8px 0 0">
+              <li>Protects your hourly rate from scope creep</li>
+              <li>Builds client trust with transparent pricing</li>
+              <li>Supports consistent income forecasting</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <!-- SERVICES SECTION -->
+      <section id="services" class="page">
+        <div class="section-header">
+          <h2 style="margin:0">Services</h2>
+          <div class="muted">Choose a service to view its dedicated calculator and demand chart</div>
+        </div>
+
+        <div id="service-pages" style="margin-top:18px"></div>
+      </section>
+
+      <section id="contact" class="page">
+        <div class="section-header"><h3>Contact & Notes</h3></div>
+        <div style="margin-top:12px" class="hero-card">
+          <p class="muted">This prototype is a single-file front-end that demonstrates a production-ready layout, interactive calculators for each niche, and data-visualization (Chart.js) of niche demand. Rates and demand values use realistic example averages and are intended as a starting point — replace with your live data source or API to keep them up-to-date.</p>
+          <p class="muted">UX suggestions: add saved templates, email PDF quoting, and monthly subscription discounts. Consider adding user accounts to store custom rate cards.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>© PRICECALC — Built for freelancers • Prototype UI & logic</div>
+    </footer>
+
+  </div>
+
+  <script>
+    /* ===== Data: baseline average hourly rates by country (local currency) per service =====
+       These are example averages — replace with updated data if you have an API/backend.
+    */
+    const services = [
+      {key:'video-editing',name:'Video Editing'},
+      {key:'web-development',name:'Web Development'},
+      {key:'graphic-design',name:'Graphic Design'},
+      {key:'motion-design',name:'Motion Design'},
+      {key:'social-media',name:'Social Media Marketing'},
+      {key:'videography',name:'Videography'},
+      {key:'photography',name:'Photography'}
+    ];
+
+    // Example country base hourly rates (per-service multipliers will apply)
+    const countryBase = {
+      'US': {label:'United States', currency:'USD', symbol:'$', factor:1},
+      'UK': {label:'United Kingdom', currency:'GBP', symbol:'£', factor:0.78},
+      'IN': {label:'India', currency:'INR', symbol:'₹', factor:82},
+      'DE': {label:'Germany', currency:'EUR', symbol:'€', factor:0.92},
+      'AU': {label:'Australia', currency:'AUD', symbol:'A$', factor:1.45},
+      'CA': {label:'Canada', currency:'CAD', symbol:'C$', factor:1.33}
+    };
+
+    // Baseline USD hourly rates for each service (used with country factor)
+    const serviceBaseUSD = {
+      'video-editing': 30,
+      'web-development': 40,
+      'graphic-design': 25,
+      'motion-design': 45,
+      'social-media': 28,
+      'videography': 35,
+      'photography': 30
+    };
+
+    // Complexity multipliers
+    const complexity = { 'basic':1, 'intermediate':1.35, 'advanced':1.9 };
+
+    // Monthly package discount (if monthly package selected, apply discount to hourly like retainer)
+    const monthlyDiscount = 0.85; // 15% cheaper per-hour on monthly packages
+
+    // Example demand distribution (percentages) — used for pie-chart. These are illustrative.
+    let demandDistribution = {
+      'Video Editing': 16,
+      'Web Development': 22,
+      'Graphic Design': 18,
+      'Motion Design': 10,
+      'Social Media Marketing': 20,
+      'Videography': 8,
+      'Photography': 6
+    };
+
+    // Populate services grid and pages
+    const servicesGrid = document.getElementById('services-grid');
+    const servicePages = document.getElementById('service-pages');
+    const quickService = document.getElementById('quick-service');
+    const quickCountry = document.getElementById('quick-country');
+    const quickHours = document.getElementById('quick-hours');
+    const quickCalc = document.getElementById('quick-calc');
+    const quickResult = document.getElementById('quick-result');
+
+    // Build country dropdown
+    Object.entries(countryBase).forEach(([code,c])=>{
+      const opt = document.createElement('option'); opt.value=code; opt.textContent = c.label + ' ('+c.currency+')';
+      quickCountry.appendChild(opt);
+    });
+
+    // Initialize
+    function init(){
+      services.forEach(s=>{
+        // grid tile
+        const tile = document.createElement('div'); tile.className='service-tile'; tile.dataset.key=s.key;
+        tile.innerHTML = `<div class="service-title">${s.name}</div><div class="service-sub">Click to open calculator</div>`;
+        tile.addEventListener('click',()=>{ document.getElementById(s.key+'-section').scrollIntoView({behavior:'smooth'}); });
+        servicesGrid.appendChild(tile);
+
+        // quick service list
+        const qs = document.createElement('option'); qs.value=s.key; qs.textContent=s.name; quickService.appendChild(qs);
+
+        // service page
+        const page = document.createElement('div'); page.id = s.key+'-section';
+        page.style.marginTop='14px';
+        page.innerHTML = `
+          <div class="hero-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+              <div>
+                <h3 style="margin:0">${s.name}</h3>
+                <div class="muted" style="margin-top:6px">Demand and pricing calculator tailored for ${s.name.toLowerCase()} projects.</div>
+              </div>
+              <div style="text-align:right" class="muted">Average hourly rates adapt to country currency and complexity</div>
+            </div>
+
+            <div style="margin-top:14px" class="calc-card">
+              <div>
+                <div class="field"><label>Country</label><select class="country-select"></select></div>
+                <div class="field"><label>Work hours</label><input type="number" min="0" value="10" class="hours-input"/></div>
+                <div class="field"><label>Complexity</label>
+                  <select class="complexity-select"><option value="basic">Basic</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select>
+                </div>
+                <div class="field"><label>Monthly package (retainer)</label>
+                  <select class="monthly-select"><option value="no">No</option><option value="yes">Yes — apply monthly discount</option></select>
+                </div>
+                <div style="margin-top:8px"><button class="btn calc-btn">Calculate</button></div>
+              </div>
+
+              <aside>
+                <div class="result">
+                  <div class="muted">Estimated quote</div>
+                  <div style="font-size:20px;font-weight:800;margin-top:8px" class="quote-output">-</div>
+                  <div style="margin-top:10px" class="muted small-notes">Final price includes complexity & monthly package adjustments. Use this as starting point and factor in deliverables & revisions.</div>
+                </div>
+
+                <div style="margin-top:12px">
+                  <canvas class="demand-chart" width="300" height="200"></canvas>
+                </div>
+              </aside>
+            </div>
+          </div>
+        `;
+        servicePages.appendChild(page);
+
+        // populate country selects and attach logic after append
+        const countrySelect = page.querySelector('.country-select');
+        Object.entries(countryBase).forEach(([code,c])=>{ const o=document.createElement('option'); o.value=code; o.textContent=c.label+' ('+c.currency+')'; countrySelect.appendChild(o); });
+
+        // calculation logic
+        const calcBtn = page.querySelector('.calc-btn');
+        const hoursInput = page.querySelector('.hours-input');
+        const complexitySelect = page.querySelector('.complexity-select');
+        const monthlySelect = page.querySelector('.monthly-select');
+        const quoteOutput = page.querySelector('.quote-output');
+        const chartCanvas = page.querySelector('.demand-chart');
+
+        calcBtn.addEventListener('click',()=>{
+          const country = countrySelect.value; const hours = Number(hoursInput.value)||0; const comp = complexitySelect.value; const monthly = monthlySelect.value==='yes';
+          const usdBase = serviceBaseUSD[s.key] || 30;
+          const c = countryBase[country] || countryBase['US'];
+          const localRate = (usdBase * c.factor) * complexity[comp];
+          const effectiveRate = monthly? (localRate * monthlyDiscount) : localRate;
+          const total = effectiveRate * hours;
+          const formatted = formatMoney(total, c.symbol);
+          quoteOutput.textContent = `${formatted} ${c.currency} (≈ ${Math.round(effectiveRate)} ${c.currency}/hr)`;
+        });
+
+        // init chart for this page
+        const ctx = chartCanvas.getContext('2d');
+        const chart = new Chart(ctx, { type:'pie', data:{ labels: Object.keys(demandDistribution), datasets:[{ data: Object.values(demandDistribution), hoverOffset:8 }] }, options:{plugins:{legend:{position:'bottom',labels:{color:'#c9d6e3'}}}} });
+
+      });
+    }
+
+    // Quick calculator
+    quickCalc.addEventListener('click', ()=>{
+      const sKey = quickService.value; const country = quickCountry.value; const hrs = Number(quickHours.value)||0;
+      const usdBase = serviceBaseUSD[sKey] || 30; const c = countryBase[country] || countryBase['US'];
+      const rate = usdBase * c.factor; const total = rate * hrs; quickResult.textContent = formatMoney(total, c.symbol) + ' ' + c.currency + ` (≈ ${Math.round(rate)} ${c.currency}/hr)`;
+    });
+
+    // Fill quick selectors defaults
+    function fillQuickDefaults(){
+      quickService.value = services[0].key; quickCountry.value='US';
+    }
+
+    function formatMoney(amount, symbol){
+      // simple formatting — large-scale formatting could use Intl.NumberFormat with currency
+      if(!isFinite(amount)) return '-';
+      // use local thousands
+      const rounded = Math.round(amount*100)/100;
+      return symbol + rounded.toLocaleString();
+    }
+
+    // build services grid entries and pages
+    init(); fillQuickDefaults();
+
+  </script>
+</body>
+</html>
